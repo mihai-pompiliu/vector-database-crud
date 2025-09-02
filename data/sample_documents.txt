@@ -1,0 +1,29 @@
+Machine learning is a subset of artificial intelligence that focuses on developing algorithms that can learn and make decisions from data without explicit programming.
+
+Deep learning is a specialized area of machine learning that uses neural networks with multiple layers to model and understand complex patterns in data.
+
+Natural language processing (NLP) is a field of artificial intelligence that focuses on the interaction between computers and human language, enabling machines to understand, interpret, and generate human text.
+
+Computer vision is an interdisciplinary field that deals with how computers can gain high-level understanding from digital images or videos, mimicking human visual perception.
+
+Data science combines statistical analysis, machine learning, and domain expertise to extract insights and knowledge from structured and unstructured data.
+
+Cloud computing refers to the delivery of computing services including servers, storage, databases, networking, software, and analytics over the internet.
+
+Cybersecurity involves protecting digital systems, networks, and data from digital attacks, unauthorized access, and other cyber threats.
+
+Software engineering is the systematic approach to the design, development, and maintenance of software systems using engineering principles and methodologies.
+
+Database management systems (DBMS) are software applications that interact with users, applications, and databases to capture and analyze data efficiently.
+
+Web development encompasses the tasks associated with developing websites and web applications for hosting via intranet or internet, including front-end and back-end development.
+
+Mobile app development is the process of creating software applications that run on mobile devices, including smartphones and tablets, for various operating systems.
+
+DevOps is a set of practices that combines software development and IT operations to shorten the development lifecycle and provide continuous delivery with high software quality.
+
+Blockchain technology is a distributed ledger system that maintains a continuously growing list of records, called blocks, which are linked and secured using cryptography.
+
+Internet of Things (IoT) refers to the network of physical devices embedded with sensors, software, and connectivity that enables them to collect and exchange data.
+
+Quantum computing leverages quantum mechanical phenomena to process information in ways that classical computers cannot, potentially solving complex problems exponentially faster.
