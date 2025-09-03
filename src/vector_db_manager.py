@@ -6,7 +6,6 @@ in a vector database using ChromaDB for storage and sentence-transformers
 for text embeddings.
 """
 
-import logging
 import uuid
 from typing import List, Dict, Any, Optional, Tuple
 import chromadb
@@ -14,6 +13,7 @@ from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
 import numpy as np
 from pathlib import Path
+from loguru import logger
 
 
 class VectorDBManager:
@@ -48,15 +48,12 @@ class VectorDBManager:
         # Initialize embedding model
         self.embedding_model_name = embedding_model
         self._embedding_model = None
-        
-        # Set up logging
-        self.logger = logging.getLogger(__name__)
-        
+                
     @property
     def embedding_model(self) -> SentenceTransformer:
         """Lazy loading of the embedding model."""
         if self._embedding_model is None:
-            self.logger.info(f"Loading embedding model: {self.embedding_model_name}")
+            logger.info(f"Loading embedding model: {self.embedding_model_name}")
             self._embedding_model = SentenceTransformer(self.embedding_model_name)
         return self._embedding_model
     
@@ -80,7 +77,7 @@ class VectorDBManager:
             embedding = self.embedding_model.encode(text)
             return embedding.tolist()
         except Exception as e:
-            self.logger.error(f"Failed to generate embedding: {e}")
+            logger.error(f"Failed to generate embedding: {e}")
             raise ValueError(f"Failed to generate embedding: {e}")
     
     def create_collection(
@@ -112,7 +109,7 @@ class VectorDBManager:
             # Check if collection already exists
             existing_collections = [col.name for col in self.client.list_collections()]
             if collection_name in existing_collections:
-                self.logger.warning(f"Collection '{collection_name}' already exists")
+                logger.warning(f"Collection '{collection_name}' already exists")
                 return False
             
             # Create the collection
@@ -121,11 +118,11 @@ class VectorDBManager:
                 metadata=metadata or {}
             )
             
-            self.logger.info(f"Created collection: {collection_name}")
+            logger.info(f"Created collection: {collection_name}")
             return True
             
         except Exception as e:
-            self.logger.error(f"Failed to create collection '{collection_name}': {e}")
+            logger.error(f"Failed to create collection '{collection_name}': {e}")
             raise RuntimeError(f"Failed to create collection: {e}")
     
     def insert_document(
@@ -173,11 +170,11 @@ class VectorDBManager:
                 metadatas=[metadata or {}]
             )
             
-            self.logger.info(f"Inserted document {document_id} into collection {collection_name}")
+            logger.info(f"Inserted document {document_id} into collection {collection_name}")
             return document_id
             
         except Exception as e:
-            self.logger.error(f"Failed to insert document: {e}")
+            logger.error(f"Failed to insert document: {e}")
             raise RuntimeError(f"Failed to insert document: {e}")
     
     def update_document(
@@ -236,13 +233,13 @@ class VectorDBManager:
             # Update the document
             collection.update(**update_data)
             
-            self.logger.info(f"Updated document {document_id} in collection {collection_name}")
+            logger.info(f"Updated document {document_id} in collection {collection_name}")
             return True
             
         except ValueError:
             raise
         except Exception as e:
-            self.logger.error(f"Failed to update document: {e}")
+            logger.error(f"Failed to update document: {e}")
             raise RuntimeError(f"Failed to update document: {e}")
     
     def delete_document(self, collection_name: str, document_id: str) -> bool:
@@ -278,13 +275,13 @@ class VectorDBManager:
             # Delete the document
             collection.delete(ids=[document_id])
             
-            self.logger.info(f"Deleted document {document_id} from collection {collection_name}")
+            logger.info(f"Deleted document {document_id} from collection {collection_name}")
             return True
             
         except ValueError:
             raise
         except Exception as e:
-            self.logger.error(f"Failed to delete document: {e}")
+            logger.error(f"Failed to delete document: {e}")
             raise RuntimeError(f"Failed to delete document: {e}")
     
     def retrieve_documents(
@@ -340,11 +337,11 @@ class VectorDBManager:
                     'distance': results['distances'][0][i]
                 })
             
-            self.logger.info(f"Retrieved {len(formatted_results)} documents from collection {collection_name}")
+            logger.info(f"Retrieved {len(formatted_results)} documents from collection {collection_name}")
             return formatted_results
             
         except Exception as e:
-            self.logger.error(f"Failed to retrieve documents: {e}")
+            logger.error(f"Failed to retrieve documents: {e}")
             raise RuntimeError(f"Failed to retrieve documents: {e}")
     
     def list_collections(self) -> List[str]:
@@ -358,7 +355,7 @@ class VectorDBManager:
             collections = self.client.list_collections()
             return [col.name for col in collections]
         except Exception as e:
-            self.logger.error(f"Failed to list collections: {e}")
+            logger.error(f"Failed to list collections: {e}")
             raise RuntimeError(f"Failed to list collections: {e}")
     
     def get_collection_info(self, collection_name: str) -> Dict[str, Any]:
@@ -386,7 +383,7 @@ class VectorDBManager:
                 'metadata': collection.metadata
             }
         except Exception as e:
-            self.logger.error(f"Failed to get collection info: {e}")
+            logger.error(f"Failed to get collection info: {e}")
             raise RuntimeError(f"Failed to get collection info: {e}")
     
     def delete_collection(self, collection_name: str) -> bool:
@@ -408,8 +405,8 @@ class VectorDBManager:
         
         try:
             self.client.delete_collection(collection_name)
-            self.logger.info(f"Deleted collection: {collection_name}")
+            logger.info(f"Deleted collection: {collection_name}")
             return True
         except Exception as e:
-            self.logger.error(f"Failed to delete collection: {e}")
+            logger.error(f"Failed to delete collection: {e}")
             raise RuntimeError(f"Failed to delete collection: {e}")

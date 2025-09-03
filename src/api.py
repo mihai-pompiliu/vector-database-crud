@@ -2,7 +2,7 @@
 FastAPI REST API for vector database operations.
 """
 
-import logging
+from loguru import logger
 from typing import List
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,10 +19,6 @@ from .models import (
     StatusResponse,
     ErrorResponse
 )
-
-# Set up logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -46,7 +42,9 @@ db_manager = VectorDBManager()
 
 @app.exception_handler(ValueError)
 async def value_error_handler(request, exc):
-    """Handle ValueError exceptions."""
+    """
+    Handle ValueError exceptions.
+    """
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content=ErrorResponse(error="Invalid input", detail=str(exc)).dict()
@@ -55,22 +53,28 @@ async def value_error_handler(request, exc):
 
 @app.exception_handler(RuntimeError)
 async def runtime_error_handler(request, exc):
-    """Handle RuntimeError exceptions."""
+    """
+    Handle RuntimeError exceptions.
+    """
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content=ErrorResponse(error="Internal server error", detail=str(exc)).dict()
     )
 
 
-@app.get("/", response_model=StatusResponse)
-async def root():
-    """Root endpoint for API health check."""
-    return StatusResponse(success=True, message="Vector Database CRUD API is running")
+@app.get("/health")
+async def health_check():
+    """
+    Root endpoint for API health check.
+    """
+    return {"status": "healthy"}
 
 
 @app.get("/collections", response_model=List[str])
 async def list_collections():
-    """List all available collections."""
+    """
+    List all available collections.
+    """
     try:
         collections = db_manager.list_collections()
         return collections
@@ -80,11 +84,10 @@ async def list_collections():
 
 
 @app.post("/collections/{collection_name}", response_model=StatusResponse)
-async def create_collection(
-    collection_name: str,
-    request: CollectionCreateRequest = CollectionCreateRequest()
-):
-    """Create a new collection."""
+async def create_collection(collection_name: str, request: CollectionCreateRequest):
+    """
+    Create a new collection.
+    """
     try:
         success = db_manager.create_collection(collection_name, request.metadata)
         if success:
@@ -104,7 +107,9 @@ async def create_collection(
 
 @app.get("/collections/{collection_name}", response_model=CollectionInfoResponse)
 async def get_collection_info(collection_name: str):
-    """Get information about a specific collection."""
+    """
+    Get information about a specific collection.
+    """
     try:
         info = db_manager.get_collection_info(collection_name)
         return CollectionInfoResponse(**info)
@@ -115,7 +120,9 @@ async def get_collection_info(collection_name: str):
 
 @app.delete("/collections/{collection_name}", response_model=StatusResponse)
 async def delete_collection(collection_name: str):
-    """Delete a collection and all its documents."""
+    """
+    Delete a collection and all its documents.
+    """
     try:
         success = db_manager.delete_collection(collection_name)
         return StatusResponse(
@@ -129,7 +136,9 @@ async def delete_collection(collection_name: str):
 
 @app.post("/collections/{collection_name}/documents", response_model=StatusResponse)
 async def insert_document(collection_name: str, request: DocumentInsertRequest):
-    """Insert a new document into the specified collection."""
+    """
+    Insert a new document into the specified collection.
+    """
     try:
         document_id = db_manager.insert_document(
             collection_name=collection_name,
@@ -153,7 +162,9 @@ async def update_document(
     document_id: str,
     request: DocumentUpdateRequest
 ):
-    """Update an existing document."""
+    """
+    Update an existing document.
+    """
     try:
         success = db_manager.update_document(
             collection_name=collection_name,
@@ -172,7 +183,9 @@ async def update_document(
 
 @app.delete("/collections/{collection_name}/documents/{document_id}", response_model=StatusResponse)
 async def delete_document(collection_name: str, document_id: str):
-    """Delete a document from the collection."""
+    """
+    Delete a document from the collection.
+    """
     try:
         success = db_manager.delete_document(collection_name, document_id)
         return StatusResponse(
@@ -186,7 +199,9 @@ async def delete_document(collection_name: str, document_id: str):
 
 @app.post("/collections/{collection_name}/search", response_model=List[DocumentResponse])
 async def search_documents(collection_name: str, request: DocumentSearchRequest):
-    """Search for documents using similarity search."""
+    """
+    Search for documents using similarity search.
+    """
     try:
         results = db_manager.retrieve_documents(
             collection_name=collection_name,
