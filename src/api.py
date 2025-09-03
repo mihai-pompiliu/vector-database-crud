@@ -2,7 +2,7 @@
 FastAPI REST API for vector database operations.
 """
 
-import logging
+from loguru import logger
 from typing import List
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,10 +19,6 @@ from .models import (
     StatusResponse,
     ErrorResponse
 )
-
-# Set up logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
 
 # Initialize FastAPI app
 app = FastAPI(
