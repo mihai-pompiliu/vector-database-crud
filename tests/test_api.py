@@ -27,18 +27,19 @@ class TestAPI:
                 db_manager.delete_collection(collection)
         except:
             pass
-    
-    def test_root_endpoint(self, client):
-        """Test the root endpoint."""
-        response = client.get("/")
+
+    def test_health_endpoint(self, client):
+        """Test the health endpoint."""
+        response = client.get("/health")
         assert response.status_code == 200
         data = response.json()
-        assert data["success"] is True
+        assert data["status"] == "healthy"
     
     def test_create_collection(self, client):
         """Test collection creation endpoint."""
         collection_name = "test_collection"
-        response = client.post(f"/collections/{collection_name}")
+        # If your API supports metadata, pass it in the request body
+        response = client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is True
@@ -46,13 +47,11 @@ class TestAPI:
     def test_create_duplicate_collection(self, client):
         """Test creating a duplicate collection."""
         collection_name = "test_collection"
-        
         # Create first collection
-        response = client.post(f"/collections/{collection_name}")
+        response = client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         assert response.status_code == 200
-        
         # Try to create duplicate
-        response = client.post(f"/collections/{collection_name}")
+        response = client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         assert response.status_code == 200
         data = response.json()
         assert data["success"] is False
@@ -60,9 +59,8 @@ class TestAPI:
     def test_list_collections(self, client):
         """Test listing collections."""
         # Create some collections
-        client.post("/collections/collection1")
-        client.post("/collections/collection2")
-        
+        client.post("/collections/collection1", json={"metadata": {"created_by": "test"}})
+        client.post("/collections/collection2", json={"metadata": {"created_by": "test"}})
         response = client.get("/collections")
         assert response.status_code == 200
         collections = response.json()
@@ -73,8 +71,7 @@ class TestAPI:
     def test_get_collection_info(self, client):
         """Test getting collection information."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         response = client.get(f"/collections/{collection_name}")
         assert response.status_code == 200
         data = response.json()
@@ -85,13 +82,11 @@ class TestAPI:
     def test_insert_document(self, client):
         """Test document insertion."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         document_data = {
             "text": "This is a test document.",
             "metadata": {"category": "test"}
         }
-        
         response = client.post(
             f"/collections/{collection_name}/documents",
             json=document_data
@@ -104,8 +99,7 @@ class TestAPI:
     def test_update_document(self, client):
         """Test document update."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         # Insert a document first
         document_data = {
             "text": "Original text.",
@@ -115,13 +109,11 @@ class TestAPI:
             f"/collections/{collection_name}/documents",
             json=document_data
         )
-        
         # Update the document
         update_data = {
             "new_text": "Updated text.",
             "new_metadata": {"updated": True}
         }
-        
         response = client.put(
             f"/collections/{collection_name}/documents/test_doc_123",
             json=update_data
@@ -133,8 +125,7 @@ class TestAPI:
     def test_delete_document(self, client):
         """Test document deletion."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         # Insert a document first
         document_data = {
             "text": "Document to delete.",
@@ -144,7 +135,6 @@ class TestAPI:
             f"/collections/{collection_name}/documents",
             json=document_data
         )
-        
         # Delete the document
         response = client.delete(
             f"/collections/{collection_name}/documents/test_doc_456"
@@ -156,24 +146,20 @@ class TestAPI:
     def test_search_documents(self, client):
         """Test document search."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         # Insert some documents
         documents = [
             {"text": "Machine learning is amazing.", "metadata": {"topic": "AI"}},
             {"text": "Deep learning uses neural networks.", "metadata": {"topic": "AI"}},
             {"text": "Python is a programming language.", "metadata": {"topic": "Programming"}}
         ]
-        
         for doc in documents:
             client.post(f"/collections/{collection_name}/documents", json=doc)
-        
         # Search for documents
         search_data = {
             "query_text": "artificial intelligence",
             "n_results": 2
         }
-        
         response = client.post(
             f"/collections/{collection_name}/search",
             json=search_data
@@ -182,7 +168,6 @@ class TestAPI:
         results = response.json()
         assert isinstance(results, list)
         assert len(results) <= 2
-        
         for result in results:
             assert "id" in result
             assert "text" in result
@@ -192,8 +177,7 @@ class TestAPI:
     def test_delete_collection(self, client):
         """Test collection deletion."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         response = client.delete(f"/collections/{collection_name}")
         assert response.status_code == 200
         data = response.json()
@@ -204,17 +188,15 @@ class TestAPI:
         # Try to get info for non-existent collection
         response = client.get("/collections/nonexistent")
         assert response.status_code == 404
-        
         # Try to insert document in non-existent collection
-        document_data = {"text": "Test document"}
+        document_data = {"text": "Test document", "metadata": {"created_by": "test"}}
         response = client.post("/collections/nonexistent/documents", json=document_data)
         assert response.status_code == 500
     
     def test_invalid_document_operations(self, client):
         """Test operations on non-existent documents."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         # Try to update non-existent document
         update_data = {"new_text": "Updated text"}
         response = client.put(
@@ -222,7 +204,6 @@ class TestAPI:
             json=update_data
         )
         assert response.status_code == 500
-        
         # Try to delete non-existent document
         response = client.delete(f"/collections/{collection_name}/documents/nonexistent")
         assert response.status_code == 500
@@ -230,16 +211,14 @@ class TestAPI:
     def test_invalid_input_validation(self, client):
         """Test API input validation."""
         collection_name = "test_collection"
-        client.post(f"/collections/{collection_name}")
-        
+        client.post(f"/collections/{collection_name}", json={"metadata": {"created_by": "test"}})
         # Try to insert document with empty text
-        document_data = {"text": ""}
+        document_data = {"text": "", "metadata": {"created_by": "test"}}
         response = client.post(
             f"/collections/{collection_name}/documents",
             json=document_data
         )
         assert response.status_code == 400
-        
         # Try to search with empty query
         search_data = {"query_text": "", "n_results": 5}
         response = client.post(
